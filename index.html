@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda de Activismo Municipal</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">A</div>
+        <div>
+          <h1>Activismo Municipal</h1>
+          <p class="subtitle">Coordinación de Activismo • Los Taques</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnAdminToggle" class="btn-icon" title="Modo Coordinación">
+          <span id="adminIcon">🔒</span>
+          <span id="adminLabel" class="hide-xs">Coordinación</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Banner de modo coordinación activo -->
+  <div id="adminBanner" class="admin-banner hidden">
+    <div class="container admin-banner-inner">
+      <span>🛡️ <strong>Modo Coordinación activo:</strong> Puedes cancelar/eliminar actividades y gestionar reportes.</span>
+      <button id="btnLogoutAdmin" class="btn-link">Salir</button>
+    </div>
+  </div>
+
+  <main class="container main-content">
+    <!-- Acciones principales -->
+    <section class="action-bar">
+      <button id="btnOpenNewModal" class="btn btn-primary">
+        <span>＋</span> Nueva Actividad
+      </button>
+      <button id="btnOpenShareModal" class="btn btn-whatsapp">
+        <span>📲</span> Compartir Agenda
+      </button>
+    </section>
+
+    <!-- Filtros rápidos -->
+    <section class="filters-section">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="upcoming">Próximas <span id="countUpcoming" class="tab-count">0</span></button>
+        <button class="tab" data-tab="history">Historial <span id="countHistory" class="tab-count">0</span></button>
+        <button class="tab" data-tab="cancelled">Canceladas <span id="countCancelled" class="tab-count">0</span></button>
+      </div>
+
+      <div class="filter-row">
+        <input type="search" id="searchInput" class="input" placeholder="Buscar por título, lugar o responsable..." />
+        <select id="parishFilter" class="input select-sm">
+          <option value="">Todas las parroquias</option>
+          <option value="Los Taques">Los Taques</option>
+          <option value="Judibana">Judibana</option>
+          <option value="Otra / Municipal">Otra / Municipal</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Estado de conexión / lista -->
+    <div id="loadingState" class="empty-state">
+      <p>Cargando actividades en tiempo real...</p>
+    </div>
+
+    <section id="activitiesList" class="activities-grid"></section>
+
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-icon">📅</div>
+      <h3>No hay actividades en esta sección</h3>
+      <p>Cuando se registre una actividad aparecerá aquí automáticamente para todos.</p>
+    </div>
+  </main>
+
+  <!-- Modal: Nueva Actividad -->
+  <div id="newActivityModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" data-close="newActivityModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Publicar Nueva Actividad</h2>
+        <button class="close-btn" data-close="newActivityModal">&times;</button>
+      </div>
+      <form id="activityForm" class="form-body">
+        <div class="form-group">
+          <label for="actTitle">¿Qué se va a hacer? *</label>
+          <input type="text" id="actTitle" class="input" required placeholder="Ej: Casa por casa en Guanadito" maxlength="120" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="actDate">Fecha *</label>
+            <input type="date" id="actDate" class="input" required />
+          </div>
+          <div class="form-group">
+            <label for="actTime">Hora *</label>
+            <input type="time" id="actTime" class="input" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="actParish">Parroquia *</label>
+            <select id="actParish" class="input" required>
+              <option value="Los Taques">Los Taques</option>
+              <option value="Judibana">Judibana</option>
+              <option value="Otra / Municipal">Otra / Municipal</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="actLocation">Lugar exacto / Sector *</label>
+            <input type="text" id="actLocation" class="input" required placeholder="Ej: Plaza, calle principal..." maxlength="120" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="actResponsible">Responsable *</label>
+          <input type="text" id="actResponsible" class="input" required placeholder="Ej: Paola Moncada / Equipo Juvenil" maxlength="100" />
+        </div>
+
+        <div class="form-group">
+          <label>Representantes / Directivas convocadas</label>
+          <div class="checkbox-grid">
+            <label class="chip-check"><input type="checkbox" name="directives" value="Nacional" /> Nacional</label>
+            <label class="chip-check"><input type="checkbox" name="directives" value="Regional" /> Regional</label>
+            <label class="chip-check"><input type="checkbox" name="directives" value="Municipal" checked /> Municipal</label>
+            <label class="chip-check"><input type="checkbox" name="directives" value="Parroquial" /> Parroquial</label>
+            <label class="chip-check"><input type="checkbox" name="directives" value="Colegios Ciudadanos" /> Colegios Ciudadanos</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="actNotes">Indicaciones adicionales (opcional)</label>
+          <textarea id="actNotes" class="input" rows="2" placeholder="Ej: Llevar gorra, agua, punto de encuentro..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="newActivityModal">Cancelar</button>
+          <button type="submit" id="btnSubmitActivity" class="btn btn-primary">Publicar actividad</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmación de Asistencia -->
+  <div id="confirmAttendModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" data-close="confirmAttendModal"></div>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2>Confirmar Asistencia</h2>
+        <button class="close-btn" data-close="confirmAttendModal">&times;</button>
+      </div>
+      <div class="form-body">
+        <p id="confirmAttendText" class="confirm-text">
+          ¿Está usted seguro de poder asistir a esta actividad? Verifique su disponibilidad antes de confirmar.
+        </p>
+        <p class="privacy-note">🔒 Tu asistencia es totalmente anónima: solo suma al contador general.</p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="confirmAttendModal">No estoy seguro</button>
+          <button type="button" id="btnConfirmAttendYes" class="btn btn-primary">Sí, confirmo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Acceso Coordinación (PIN) -->
+  <div id="adminLoginModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" data-close="adminLoginModal"></div>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2>Acceso Coordinación</h2>
+        <button class="close-btn" data-close="adminLoginModal">&times;</button>
+      </div>
+      <form id="adminLoginForm" class="form-body">
+        <p class="confirm-text">Ingresa el PIN de coordinación para cancelar/eliminar actividades y gestionar reportes.</p>
+        <div class="form-group">
+          <label for="adminPinInput">PIN secreto</label>
+          <input type="password" id="adminPinInput" class="input" placeholder="••••" autocomplete="off" required />
+        </div>
+        <p id="adminPinError" class="error-text hidden">PIN incorrecto. Intenta de nuevo.</p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="adminLoginModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Reporte / Experiencia (Solo Coordinación) -->
+  <div id="reportModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" data-close="reportModal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Reporte de la Actividad</h2>
+        <button class="close-btn" data-close="reportModal">&times;</button>
+      </div>
+      <form id="reportForm" class="form-body">
+        <p id="reportActivityTitle" class="report-title-ref"></p>
+        <div class="form-group">
+          <label for="reportRating">Evaluación general</label>
+          <select id="reportRating" class="input">
+            <option value="Excelente">Excelente</option>
+            <option value="Muy buena">Muy buena</option>
+            <option value="Regular">Regular</option>
+            <option value="Por mejorar">Por mejorar</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="reportText">Experiencia / Observaciones (solo visible para coordinación)</label>
+          <textarea id="reportText" class="input" rows="4" placeholder="Describe cómo estuvo la jornada, participación, incidencias y recomendaciones..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="reportModal">Cerrar</button>
+          <button type="submit" class="btn btn-primary">Guardar reporte</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Compartir Agenda por WhatsApp -->
+  <div id="shareAgendaModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" data-close="shareAgendaModal"></div>
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2>Compartir Agenda en WhatsApp</h2>
+        <button class="close-btn" data-close="shareAgendaModal">&times;</button>
+      </div>
+      <div class="form-body">
+        <p class="confirm-text">Elige el rango de actividades próximas que deseas exportar en un solo mensaje:</p>
+        <div class="share-options">
+          <button type="button" class="btn btn-whatsapp btn-block" data-share-days="3">📅 Próximos 3 días</button>
+          <button type="button" class="btn btn-whatsapp btn-block" data-share-days="7">🗓️ Agenda Semanal (7 días)</button>
+          <button type="button" class="btn btn-whatsapp btn-block" data-share-days="30">📆 Agenda Mensual (30 días)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificaciones internas -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
